@@ -9,6 +9,7 @@ var labelFlags []string
 var profileFlag string
 var archFlag string
 var securityLevel string
+var failOnLevel string
 var pathFlag string    // path to a markdown-based hardening guide directory
 var rulesetFlag string // path to a standalone ruleset.yaml file
 var allSuites bool     // skip interactive selection and run all suites
@@ -23,6 +24,8 @@ func init() {
 	auditCmd.Flags().StringVarP(&pathFlag, "path", "p", "", "Path to the directory containing the hardening guide (markdown mode)")
 	auditCmd.Flags().StringVarP(&rulesetFlag, "ruleset", "r", "", "Path to a standalone ruleset.yaml file (alternative to --path)")
 	auditCmd.Flags().StringVarP(&securityLevel, "security-level", "s", "baseline", "Highest security level to run: baseline, medium, high, or optional (runs every check)")
+	auditCmd.Flags().StringVar(&failOnLevel, "fail-on", "",
+		"Exit 2 when a check at this level or a more required one fails (baseline < medium < high < optional); errors and fixes without effect block too, manual and skipped checks never do")
 	// --arch was never read; keep accepting it so existing scripts still run.
 	_ = auditCmd.Flags().MarkDeprecated("arch", "it never had an effect; suites are matched against the running architecture")
 	auditCmd.Flags().BoolVarP(&allSuites, "all", "A", false, "Run all applicable suites without interactive selection")
