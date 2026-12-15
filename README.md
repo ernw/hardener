@@ -62,6 +62,13 @@ GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o hardener-linux .
 ./hardener-linux fix --ruleset ruleset.yaml --all
 ```
 
+To gate the exit code for pipelines and onboarding, add `--fail-on`:
+
+```bash
+# Exit 2 when a baseline check fails (errors and fixes without effect block too)
+./hardener-linux audit --ruleset ruleset.yaml --all --fail-on baseline
+```
+
 **5. Roll back**
 
 ```bash
@@ -91,6 +98,15 @@ directories, files named only in prose or by glob in `affected_file`, and
 
 `fix --dry-run` runs the audit and lists the fix each failing check would get,
 without applying any.
+
+Every run ends with the check pass rate per security level (baseline, medium,
+high, optional) next to the unweighted overall rate, and a findings recap that
+groups every failure by urgency: MUST (baseline), SHOULD (medium, high), MAY
+(optional). Command errors and fixes that did not take effect are marked.
+`--fail-on <level>` turns that into a gate: the run exits with code 2 when a
+check at the given level or a more required one fails, errors, or was fixed
+without effect; manual and skipped checks never block. Without the flag,
+findings do not change the exit code, as before.
 
 ---
 
