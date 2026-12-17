@@ -113,3 +113,13 @@ func TestPrintUrgencyRecapCleanRun(t *testing.T) {
 		t.Fatalf("clean run recap: %s", out)
 	}
 }
+
+func TestManualRequiredListsOnlyBaselineManualChecks(t *testing.T) {
+	results := append(gateResults(), config.SuiteResult{Checks: []config.CheckResult{
+		{ID: "med-manual", SecurityLevel: "medium", Manual: true},
+		{ID: "base-manual-skipped", SecurityLevel: "baseline", Manual: true, Skipped: true},
+	}})
+	if got := strings.Join(ManualRequired(results), ","); got != "base-manual" {
+		t.Errorf("ManualRequired = %q, want %q", got, "base-manual")
+	}
+}

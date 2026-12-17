@@ -128,11 +128,30 @@ func PrintUrgencyRecap(suiteResults []config.SuiteResult) {
 	for _, level := range slices.Sorted(maps.Keys(byLevel)) {
 		lines = append(lines, "  "+urgencyLabel(level)+": "+strings.Join(byLevel[level], ", "))
 	}
+	// A manual baseline check reports as passed, but nobody verified it: list
+	// it so "no findings" is not read as "every required control is in place".
+	if manual := ManualRequired(suiteResults); len(manual) > 0 {
+		lines = append(lines, "  MUST confirm by hand (baseline, manual): "+strings.Join(manual, ", "))
+	}
 	if len(lines) == 0 {
 		ui.PrintFinalInfo("Findings by urgency: none - every executed check passed or was fixed.")
 		return
 	}
 	ui.PrintFinalInfo("Findings by urgency:\n" + strings.Join(lines, "\n"))
+}
+
+// ManualRequired lists the baseline checks that ran as manual: required
+// controls the tool cannot verify, which an operator has to confirm by hand.
+func ManualRequired(suiteResults []config.SuiteResult) []string {
+	var ids []string
+	for _, suite := range suiteResults {
+		for _, r := range suite.Checks {
+			if classify(r) == outcomeManual && config.NormalizeSecurityLevel(r.SecurityLevel) == "baseline" {
+				ids = append(ids, r.ID)
+			}
+		}
+	}
+	return ids
 }
 
 // GateBlocked counts the findings that block a run under --fail-on <level>:
