@@ -99,14 +99,8 @@ directories, files named only in prose or by glob in `affected_file`, and
 `fix --dry-run` runs the audit and lists the fix each failing check would get,
 without applying any.
 
-Every run ends with the check pass rate per security level (baseline, medium,
-high, optional) next to the unweighted overall rate, and a findings recap that
-groups every failure by urgency: MUST (baseline), SHOULD (medium, high), MAY
-(optional). Command errors and fixes that did not take effect are marked.
-`--fail-on <level>` turns that into a gate: the run exits with code 2 when a
-check at the given level or a more required one fails, errors, or was fixed
-without effect; manual and skipped checks never block. Without the flag,
-findings do not change the exit code, as before.
+Every run ends with per-level pass rates and a findings recap; `--fail-on`
+turns them into an exit code. See [Compliance gate](#compliance-gate).
 
 ---
 
@@ -220,6 +214,58 @@ reconstruct results, not the original timed activity stream.
 
 See [TUI.md](TUI.md) for keyboard controls, scoring, and terminal requirements.
 
+## Compliance gate
+
+A pass rate alone hides what matters: 80% at `medium` can still miss a
+required control. Every run therefore ends with three summaries:
+
+```text
+[> SUMMARY] Check pass rate - baseline: 49/50 (98.00%), medium: 13/15 (86.67%)
+[> SUMMARY] Check pass rate (unweighted, all levels): 62/65 (95.38%)
+[> SUMMARY] Findings by urgency:
+  MUST fix (baseline): filevault-enabled
+  SHOULD fix (medium): edr-present, backup-destination-configured
+  MUST confirm by hand (baseline, manual): backups-regular-encrypted
+[> SUMMARY] GATE --fail-on baseline: 1 blocking finding(s) at baseline or a more required level: filevault-enabled
+```
+
+- **Per-level pass rates**: skipped and manual checks stay out; a fix counts
+  only when its re-check passed. The overall rate is unweighted.
+- **Findings by urgency**: MUST (baseline), SHOULD (medium, high), MAY
+  (optional). Command errors and fixes without effect are marked. Each failed
+  check also prints its level and an urgency note, e.g. an optional control
+  says "not urgent, safe to defer".
+- **MUST confirm by hand**: baseline checks that are manual. Hardener cannot
+  verify them, so they never block the gate; whoever signs off the machine
+  confirms them.
+
+`--fail-on <level>` sets the exit code from those findings:
+
+| Exit code | Meaning |
+|-----------|---------|
+| `0` | no failed, errored or ineffectively fixed check at `<level>` or a more required one |
+| `2` | at least one such check; the IDs are printed on stdout and once on stderr (`GATE: ...`) |
+| `1` | Hardener itself failed (bad flags, unreadable ruleset, ...) |
+
+The gate is independent of `--security-level`: `--security-level medium
+--fail-on baseline` reports SHOULD findings but blocks only on MUST findings.
+Without `--fail-on`, findings never change the exit code.
+
+Recommended compliance run on a company Mac (the macOS 27 business ruleset
+splits system and user checks, run each in its own session):
+
+```bash
+# As the administrator
+./hardener-macos audit --ruleset macOS-27-business.yaml --all --label system --security-level medium --fail-on baseline
+# As the standard user, in the user's own session
+./hardener-macos audit --ruleset macOS-27-business.yaml --all --label user --security-level medium --fail-on baseline
+```
+
+The Mac is compliant when both runs exit `0` and every "MUST confirm by hand"
+check is confirmed.
+
+---
+
 ## Command Reference
 
 | Command | Flag | Short | Description |
@@ -230,6 +276,7 @@ See [TUI.md](TUI.md) for keyboard controls, scoring, and terminal requirements.
 | `audit` / `fix` | `--security-level <level>` | `-s` | `baseline` (default), `medium`, `high`, or `optional` — runs checks at or below this level |
 | `audit` / `fix` | `--profile <name>` | `-P` | Role profile for distro overrides (e.g. `server`, `client`) |
 | `audit` / `fix` | `--label <l1,l2>` | `-l` | Run only suites whose `labels:` list contains at least one match |
+| `audit` / `fix` | `--fail-on <level>` | | Exit 2 when a check at this level or a more required one fails; see [Compliance gate](#compliance-gate) |
 | `fix` | `--dry-run` | `-d` | Audit and list the fix each failing check would get; nothing is applied |
 | `rollback` | `--latest` | | Roll back to the most recent fix run |
 | `rollback` | `--timestamp <ts>` | `-t` | Roll back to a specific run, by its UTC timestamp in `runs.json` (e.g. `2026-05-18T14:32:00Z`) |
