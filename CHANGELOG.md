@@ -12,7 +12,8 @@
    - After the run, a findings recap groups every failure by urgency: MUST
      (baseline), SHOULD (medium, high), MAY (optional). Command errors and
      fixes that did not take effect are marked; manual and skipped checks are
-     not findings.
+     not findings. Manual baseline checks get their own recap line, "MUST
+     confirm by hand", since the gate cannot see them.
    - The check pass rate is reported per security level and overall, the
      overall labelled unweighted. The rate itself is unchanged: skipped and
      manual checks stay out, and a fix counts only when its re-check passed.
