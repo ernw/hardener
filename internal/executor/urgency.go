@@ -129,10 +129,10 @@ func PrintUrgencyRecap(suiteResults []config.SuiteResult) {
 		lines = append(lines, "  "+urgencyLabel(level)+": "+strings.Join(byLevel[level], ", "))
 	}
 	if len(lines) == 0 {
-		ui.PrintFinalInfo("[> SUMMARY] Findings by urgency: none - every executed check passed or was fixed.")
+		ui.PrintFinalInfo("Findings by urgency: none - every executed check passed or was fixed.")
 		return
 	}
-	ui.PrintFinalInfo("[> SUMMARY] Findings by urgency:\n" + strings.Join(lines, "\n"))
+	ui.PrintFinalInfo("Findings by urgency:\n" + strings.Join(lines, "\n"))
 }
 
 // GateBlocked counts the findings that block a run under --fail-on <level>:
