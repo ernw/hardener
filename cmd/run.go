@@ -134,6 +134,15 @@ func executeRun(cmd *cobra.Command, mode executor.RunMode, title string, descrip
 	}
 	ctx.SecurityLevel = level
 
+	// --fail-on gates the exit code on findings at the given level or a more
+	// required one; empty keeps the historical behaviour of exiting 0 for
+	// findings.
+	failOn, _ := cmd.Flags().GetString("fail-on")
+	failOn = config.NormalizeSecurityLevel(failOn)
+	if failOn != "" && !config.IsSecurityLevel(failOn) {
+		return ui.ReturnError("Invalid flags", fmt.Errorf("--fail-on %q is not one of: %s", failOn, strings.Join(config.SecurityLevels, ", ")))
+	}
+
 	profile, _ := cmd.Flags().GetString("profile")
 	ctx.Profile = profile
 
@@ -221,7 +230,7 @@ func executeRun(cmd *cobra.Command, mode executor.RunMode, title string, descrip
 		return nil
 	}
 	work := func(observer executor.Observer, stop func() bool) error {
-		suiteResults, checksPassed, fixesApplied, runErr := executor.RunSuitesObserved(
+		suiteResults, _, fixesApplied, runErr := executor.RunSuitesObserved(
 			ctx, mode, sys.OS, sys.Arch, selectedSuites, observer, stop,
 		)
 		reportType := "audit"
@@ -229,7 +238,23 @@ func executeRun(cmd *cobra.Command, mode executor.RunMode, title string, descrip
 			reportType = "fix"
 		}
 		executor.MakeReportWithStatus(sys, suiteResults, reportType, stop != nil && stop())
-		executor.MakeScorings(checksPassed, fixesApplied)
+		executor.MakeScorings(suiteResults, fixesApplied)
+		executor.PrintUrgencyRecap(suiteResults)
+		if runErr == nil && failOn != "" {
+			if n, ids := executor.GateBlocked(suiteResults, failOn); n > 0 {
+				shown := ids
+				if len(shown) > 10 {
+					shown = append(append([]string{}, shown[:10]...), fmt.Sprintf("and %d more", len(ids)-10))
+				}
+				msg := fmt.Sprintf("--fail-on %s: %d blocking finding(s) at %s or a more required level: %s",
+					failOn, n, failOn, strings.Join(shown, ", "))
+				ui.PrintFinalInfo("GATE " + msg)
+				// A gate verdict is not a usage error: no usage dump, and
+				// Execute prints the message once on stderr.
+				cmd.SilenceUsage, cmd.SilenceErrors = true, true
+				runErr = &GateError{Message: msg}
+			}
+		}
 		return runErr
 	}
 	useTUI, _ := cmd.Flags().GetBool("tui")

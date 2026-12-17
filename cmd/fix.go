@@ -17,6 +17,8 @@ func init() {
 	fixCmd.Flags().StringVarP(&rulesetFlag, "ruleset", "r", "", "Path to a standalone ruleset.yaml file (alternative to --path)")
 	fixCmd.Flags().BoolVarP(&dryRun, "dry-run", "d", false, "Audit and list the fix each failing check would get, without applying any")
 	fixCmd.Flags().StringVarP(&securityLevel, "security-level", "s", "baseline", "Highest security level to run: baseline, medium, high, or optional (runs every check)")
+	fixCmd.Flags().StringVar(&failOnLevel, "fail-on", "",
+		"Exit 2 when a check at this level or a more required one still fails after fixing (baseline < medium < high < optional); errors and fixes without effect block too, manual and skipped checks never do")
 	// --arch was never read; keep accepting it so existing scripts still run.
 	_ = fixCmd.Flags().MarkDeprecated("arch", "it never had an effect; suites are matched against the running architecture")
 	fixCmd.Flags().BoolVarP(&allSuites, "all", "A", false, "Run all applicable suites without interactive selection")
