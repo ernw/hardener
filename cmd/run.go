@@ -248,7 +248,10 @@ func executeRun(cmd *cobra.Command, mode executor.RunMode, title string, descrip
 				}
 				msg := fmt.Sprintf("--fail-on %s: %d blocking finding(s) at %s or a more required level: %s",
 					failOn, n, failOn, strings.Join(shown, ", "))
-				ui.PrintFinalInfo("[> GATE] " + msg)
+				ui.PrintFinalInfo("GATE " + msg)
+				// A gate verdict is not a usage error: no usage dump, and
+				// Execute prints the message once on stderr.
+				cmd.SilenceUsage, cmd.SilenceErrors = true, true
 				runErr = &GateError{Message: msg}
 			}
 		}
