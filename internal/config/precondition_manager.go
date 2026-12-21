@@ -52,6 +52,13 @@ func securityRank(level string) int {
 	return slices.Index(SecurityLevels, NormalizeSecurityLevel(level))
 }
 
+// SecurityRank returns the position of level in SecurityLevels, or -1 for an
+// unknown or missing level. The --fail-on gate compares ranks: a finding at
+// a rank at or below the gate's threshold is blocking.
+func SecurityRank(level string) int {
+	return securityRank(level)
+}
+
 // IsSecurityLevel reports whether level is one of SecurityLevels.
 func IsSecurityLevel(level string) bool {
 	return securityRank(level) >= 0

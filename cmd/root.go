@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"os"
 
@@ -22,6 +23,13 @@ var rootCmd = &cobra.Command{
 
 func Execute() {
 	if err := rootCmd.Execute(); err != nil {
+		var gate *GateError
+		if errors.As(err, &gate) {
+			// The gate message was already reported by the run; exit with a
+			// distinct code so pipelines can gate on required controls.
+			fmt.Fprintf(os.Stderr, "GATE: %s\n", gate.Message)
+			os.Exit(2)
+		}
 		_, err := fmt.Fprintf(os.Stderr, "Oops. An error while executing hardener '%s'\n", err)
 		if err != nil {
 			return

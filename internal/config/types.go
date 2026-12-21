@@ -110,6 +110,11 @@ type CheckResult struct {
 	ID          string `json:"id"`
 	Description string `json:"description"`
 	Passed      bool   `json:"passed"`
+	// SecurityLevel and RiskLevel mirror the check's ruleset entry so a
+	// report can be triaged by urgency without re-reading the ruleset.
+	// Optional, like error, manual and skip_reason: old reports load fine.
+	SecurityLevel string `json:"security_level,omitempty"`
+	RiskLevel     string `json:"risk_level,omitempty"`
 	// FixApplied means the fix command exited 0. FixVerified means the check
 	// was re-run afterwards and passed; only that counts as fixed.
 	FixApplied  bool `json:"fix_applied"`

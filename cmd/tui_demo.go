@@ -20,7 +20,11 @@ func init() {
 			for _, title := range titles {
 				suite := config.TestSuite{Title: title}
 				for i := 0; i < 6; i++ {
-					suite.Checks = append(suite.Checks, config.Check{ID: fmt.Sprintf("check-%02d", i+1), Description: title + " · simulated control"})
+					level := "baseline"
+					if i == 5 {
+						level = "high" // the simulated check excluded at baseline
+					}
+					suite.Checks = append(suite.Checks, config.Check{ID: fmt.Sprintf("check-%02d", i+1), Description: title + " · simulated control", SecurityLevel: level})
 				}
 				suites = append(suites, suite)
 			}
@@ -37,7 +41,7 @@ func init() {
 							}
 							observer(executor.RunEvent{Kind: executor.CheckStarted, SuiteIndex: si, CheckIndex: ci, Check: check})
 							time.Sleep(220 * time.Millisecond)
-							result := config.CheckResult{ID: check.ID, Passed: true, Output: "Simulated configuration meets the expected value"}
+							result := config.CheckResult{ID: check.ID, SecurityLevel: check.SecurityLevel, Passed: true, Output: "Simulated configuration meets the expected value"}
 							switch {
 							case ci == 5:
 								result.Passed = false
