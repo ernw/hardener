@@ -1,6 +1,13 @@
 package ui
 
-import "github.com/charmbracelet/lipgloss"
+import (
+	"fmt"
+	"os"
+	"strings"
+
+	"github.com/charmbracelet/lipgloss"
+	"golang.org/x/term"
+)
 
 var (
 	// Colors (true color)
@@ -17,8 +24,36 @@ var (
 // ------------------------
 var (
 	boxPadding = 1
-	boxWidth   = 60
+	// boxWidth wraps labels and boxes on a terminal. Without one (a pipe, a
+	// log file, ssh without -t) nothing is wrapped, so commands quoted in
+	// messages stay intact and can be copied.
+	boxWidth = terminalWidth()
 )
+
+func terminalWidth() int {
+	if term.IsTerminal(int(os.Stdout.Fd())) {
+		return 60
+	}
+	return 0
+}
+
+// plain removes the padding lipgloss adds to the end of each line of a
+// block. Without a terminal the output has no colors, so the spaces only
+// clutter logs.
+func plain(s string) string {
+	if boxWidth != 0 {
+		return s
+	}
+	lines := strings.Split(s, "\n")
+	for i, line := range lines {
+		lines[i] = strings.TrimRight(line, " ")
+	}
+	return strings.Join(lines, "\n")
+}
+
+func printBlock(s string) {
+	fmt.Println(plain(s))
+}
 
 var paddedLabelBase = lipgloss.NewStyle().
 	Bold(true).

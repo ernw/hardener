@@ -90,8 +90,22 @@ func runHardwareInfo() {
 		return
 	}
 
-	output := strings.TrimSpace(out.String())
-	ui.PrintInfo(output)
+	ui.PrintInfo(withoutDeviceIdentifiers(strings.TrimSpace(out.String())))
+}
+
+// withoutDeviceIdentifiers drops the serial number, hardware UUID and
+// provisioning UDID from system_profiler output. Every run prints the
+// hardware overview, and its output ends up in logs and shared reports.
+func withoutDeviceIdentifiers(info string) string {
+	var kept []string
+	for _, line := range strings.Split(info, "\n") {
+		lower := strings.ToLower(line)
+		if strings.Contains(lower, "serial") || strings.Contains(lower, "uuid") || strings.Contains(lower, "udid") {
+			continue
+		}
+		kept = append(kept, line)
+	}
+	return strings.Join(kept, "\n")
 }
 
 func executeRun(cmd *cobra.Command, mode executor.RunMode, title string, description string) error {
