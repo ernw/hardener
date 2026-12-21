@@ -12,6 +12,10 @@ var rootCmd = &cobra.Command{
 	Use:   "hardener",
 	Short: "Hardener is a cross-platform security auditing & hardening tool.",
 	Long:  "Hardener is a cross-platform security auditing & hardening tool, able to identify & remediate security issues and audit your whole system.",
+	// A runtime error (for example a refused rollback) is not a usage error:
+	// Execute prints it once, without the flag reference.
+	SilenceUsage:  true,
+	SilenceErrors: true,
 	Run: func(cmd *cobra.Command, args []string) {
 
 	},

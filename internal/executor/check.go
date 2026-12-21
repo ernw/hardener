@@ -132,19 +132,31 @@ func runCheck(ctx *config.ExecContext, mode RunMode, check config.Check, securit
 
 	if !passed && strings.TrimSpace(check.Fix) != "" {
 		switch {
+		case err != nil && !isManualAction(check.Fix) && (ctx.DryRun || mode == ModeFix):
+			// The check could not determine the current state. A fix would
+			// change a setting whose value is unknown, and the re-check that
+			// verifies it would fail the same way.
+			result.FixSkipped = "the check failed, so the current state is unknown"
+			ui.PrintInfo(fmt.Sprintf("Fix for %s not run: %s.", check.ID, result.FixSkipped))
 		case ctx.DryRun:
 			printPlannedFix(check)
 		case mode == ModeFix:
 			ok, out, fixErr := RunFix(ctx, check)
 			result.FixApplied = ok
-			if fixErr != nil {
+			switch {
+			case fixErr != nil:
 				result.Output = fmt.Sprintf("Fix failed: %v", fixErr)
 				result.Error = fixErr.Error()
-			} else {
+			case ok:
 				result.Output = out
-			}
-			if ok {
 				verifyFix(check, &result)
+			case isManualAction(check.Fix):
+				// Keep the value the check found; the manual instruction is
+				// in the ruleset and was printed.
+			default:
+				// The fix command exited non-zero. Keep the check's value in
+				// Output, so the report still shows what was found.
+				result.FixError = strings.TrimSpace("fix command failed: " + out)
 			}
 		}
 	}

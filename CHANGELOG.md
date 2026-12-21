@@ -87,6 +87,30 @@
    - Test harness: summaries wrapped at a hyphen (`distro- skipped`) are
      parsed, and fixes that were not effective count as still failing in FX_F
 
+   Fix mode and output (found testing on a macOS 27 device):
+
+   - A fix no longer runs when its check exits with an error (any non-zero
+     exit other than a counting grep that matched nothing): the current state
+     is unknown and the re-check would fail the same way. The report records
+     the reason in the new optional field `fix_skipped`; `fix --dry-run` lists
+     it instead of the planned fix. Manual fixes are unaffected.
+     **Ruleset impact:** a check that signals non-compliance through its exit
+     code (`grep -q ... && [ ! -f ... ]`, `grep -c` on a file the fix creates)
+     is no longer fixed. Write checks that exit 0 and print a value, e.g.
+     `grep -c ... 2>/dev/null || echo 0`. The current Linux ruleset already
+     does; against ernw/hardening revisions c06afc0 and fa44478 the pass and
+     fix results are unchanged, against older revisions only fixes that were
+     already not effective are skipped
+   - A fix command that exits non-zero is reported in the new optional field
+     `fix_error`; `output` keeps the value the check found instead of the fix
+     output. Manual fixes also keep the check's value
+   - Without a terminal (pipe, log file, `ssh` without `-t`) messages are no
+     longer wrapped at 60 columns and carry no trailing spaces, so quoted
+     commands can be copied. On a terminal the output is unchanged
+   - Runtime errors print once, without cobra's usage text
+   - The macOS hardware overview no longer prints the serial number, hardware
+     UUID or provisioning UDID, which ended up in logs and shared reports
+
    ## v1.1 : 2026-08-30
 
    Reference build for the term paper. Additions over v1.0:
