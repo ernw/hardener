@@ -5,7 +5,7 @@
 If you discover a security vulnerability in Hardener, please report it via
 GitHub's private disclosure channel rather than opening a public issue:
 
-**https://github.com/mev0lent/hardener/security/advisories/new**
+**https://github.com/ernw/hardener/security/advisories/new**
 
 The maintainer receives the report privately, can discuss a fix with you,
 and will coordinate public disclosure only after a fix is available.

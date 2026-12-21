@@ -10,3 +10,4 @@ testing/.vagrant/
 .idea/
 *.yaml
 .DS_Store
+dist/
