@@ -181,14 +181,17 @@ version and the same flags give byte-identical binaries on Linux and macOS.
 ```bash
 git clone https://github.com/ernw/hardener.git
 cd hardener
-git checkout v1.3
-scripts/build-release.sh v1.3   # needs Go; fetches the pinned version itself
-cat dist/SHA256SUMS             # compare with the release's SHA256SUMS
+scripts/build-release.sh v1.3   # needs Go >= 1.21 and git
+cat dist/v1.3/SHA256SUMS        # compare with the release's SHA256SUMS
 ```
 
-The script refuses to build from a working tree with changes. `go version -m
-hardener-linux-amd64` shows the Go version and commit (`vcs.revision`) a
-binary was built from.
+The script builds the tag from a temporary clean checkout, so local changes
+do not end up in the binary. It always uses the official Go toolchain it
+pins, downloaded as a module and checked against the Go checksum database,
+not the local Go: distribution builds of Go can be patched (nixpkgs' Go
+embeds `/nix/store` paths) and give different binaries. `go version -m
+hardener-linux-amd64` shows the Go version and the commit (`vcs.revision`)
+a binary was built from.
 
 If a hash does not match, do not run that binary with elevated privileges;
 report the discrepancy in an issue.
