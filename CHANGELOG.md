@@ -1,6 +1,15 @@
    # Changelog
 
-   ## Unreleased
+   ## v1.3 : 2026-12-21
+
+   Release:
+
+   - Binaries for linux-amd64, linux-arm64 and darwin-arm64 with one
+     `SHA256SUMS` file. Releases are not signed; builds are reproducible
+     with `scripts/build-release.sh <tag>` (pinned Go version, `-trimpath`,
+     clean checkout), so a binary can be checked by rebuilding it. See
+     "Verifying a Release" in the README
+   - The stale `hardener.sha256` in the repository root is removed
 
    ### Level-aware reporting and a `--fail-on` gate
 
@@ -110,6 +119,11 @@
    - Runtime errors print once, without cobra's usage text
    - The macOS hardware overview no longer prints the serial number, hardware
      UUID or provisioning UDID, which ended up in logs and shared reports
+
+   ## v1.2 : 2026-08-30
+
+   - Rollback compares the restored content with the SHA-256 recorded before
+     the fix and refuses to write the file when they differ
 
    ## v1.1 : 2026-08-30
 

@@ -38,7 +38,7 @@ go version
 **2. Build the binary**
 
 ```bash
-git clone https://github.com/mev0lent/hardener.git
+git clone https://github.com/ernw/hardener.git
 cd hardener
 GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o hardener-linux .
 ```
@@ -116,7 +116,7 @@ turns them into an exit code. See [Compliance gate](#compliance-gate).
 **2. Build the binary**
 
 ```bash
-git clone https://github.com/mev0lent/hardener.git
+git clone https://github.com/ernw/hardener.git
 cd hardener
 
 # Apple Silicon
@@ -156,31 +156,42 @@ GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build -o hardener-macos .
 
 [#verifying-a-release](#verifying-a-release)
 
-Every tagged release publishes a SHA-256 checksum alongside the built
-binary. Before running Hardener under elevated privileges, verify that
-your local binary matches the released one:
+Every release since v1.3 attaches `hardener-linux-amd64`,
+`hardener-linux-arm64`, `hardener-darwin-arm64` and a `SHA256SUMS` file to
+its entry on the [Releases](https://github.com/ernw/hardener/releases) page.
+Releases are not signed.
 
-**Linux / macOS:**
+**Check the download** against `SHA256SUMS`:
 
 ```bash
-sha256sum -c hardener.sha256
-# expected output: hardener: OK
+# Linux
+grep hardener-linux-amd64 SHA256SUMS | sha256sum -c
+# macOS
+grep hardener-darwin-arm64 SHA256SUMS | shasum -a 256 -c
+# expected output: hardener-...: OK
 ```
 
-**Windows (PowerShell):**
+This catches a corrupted or incomplete download. It does not prove who built
+the binary: `SHA256SUMS` comes from the same release page as the binary.
 
-```powershell
-(Get-FileHash .\hardener -Algorithm SHA256).Hash.ToLower() `
-  -eq (Get-Content .\hardener.sha256).Split(' ')[0]
-# expected output: True
+**Rebuild it yourself** to check that a binary was built from the tagged
+source. Release builds are reproducible: the same tag, the pinned Go
+version and the same flags give byte-identical binaries on Linux and macOS.
+
+```bash
+git clone https://github.com/ernw/hardener.git
+cd hardener
+git checkout v1.3
+scripts/build-release.sh v1.3   # needs Go; fetches the pinned version itself
+cat dist/SHA256SUMS             # compare with the release's SHA256SUMS
 ```
 
-If the check fails, the binary in your working directory does not match
-the tagged release; do not run it with elevated privileges. Report the
-discrepancy in an issue.
+The script refuses to build from a working tree with changes. `go version -m
+hardener-linux-amd64` shows the Go version and commit (`vcs.revision`) a
+binary was built from.
 
-Release assets (binary and `hardener.sha256`) are attached to each entry
-under the [Releases](https://github.com/mev0lent/hardener/releases) page.
+If a hash does not match, do not run that binary with elevated privileges;
+report the discrepancy in an issue.
 
 ---
 
@@ -426,7 +437,7 @@ Kernel sysctl checks in the bundled ruleset use `cat /proc/sys/<key>` rather tha
   ```
 - Use `requires_command` for optional binaries (`gsettings`, `auditctl`, `mokutil`) and `requires_file` for optional files (`/etc/hosts.allow`, `/etc/pam.d/common-auth`). Both produce a neutral "missing-command" state, not a failure.
 - For "should not be enabled" service checks, pass unless `systemctl is-enabled` returns exactly `enabled` — this treats `disabled`, `masked`, `static`, `indirect`, and missing units all as compliant.
-- A command that exits non-zero is reported as an error, not a failure. The exception is a counting grep (`grep -c`, `-ic`, `-Eci`, `-v -c`, `--count`, also `egrep`/`fgrep`) that prints `0`: grep exits 1 when nothing matches, and the `0` is compared against `expected` like any other output. For other tests, end the command with `&& echo 1 || echo 0` rather than relying on the exit code.
+- A command that exits non-zero is reported as an error, not a failure. The exception is a counting grep (`grep -c`, `-ic`, `-Eci`, `-v -c`, `--count`, also `egrep`/`fgrep`) that prints `0`: grep exits 1 when nothing matches, and the `0` is compared against `expected` like any other output. For other tests, end the command with `&& echo 1 || echo 0` rather than relying on the exit code. This matters in fix mode too: the fix of a check that exits with an error is not run, because the current state is unknown, so a check that reports non-compliance only through its exit code is never fixed.
 
 ---
 
