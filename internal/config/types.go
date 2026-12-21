@@ -112,8 +112,14 @@ type CheckResult struct {
 	Passed      bool   `json:"passed"`
 	// FixApplied means the fix command exited 0. FixVerified means the check
 	// was re-run afterwards and passed; only that counts as fixed.
-	FixApplied     bool   `json:"fix_applied"`
-	FixVerified    bool   `json:"fix_verified,omitempty"`
+	FixApplied  bool `json:"fix_applied"`
+	FixVerified bool `json:"fix_verified,omitempty"`
+	// FixError is set when the fix command itself exited non-zero; Output
+	// keeps the value the check found.
+	FixError string `json:"fix_error,omitempty"`
+	// FixSkipped says why fix mode did not run a defined fix, for example
+	// because the check failed and the current state is unknown.
+	FixSkipped     string `json:"fix_skipped,omitempty"`
 	Output         string `json:"output"`
 	Skipped        bool   `json:"skipped"`
 	SkippedDistro  bool   `json:"skipped_distro"`
