@@ -115,7 +115,7 @@
      code (`grep -q ... && [ ! -f ... ]`, `grep -c` on a file the fix creates)
      is no longer fixed. Write checks that exit 0 and print a value, e.g.
      `grep -c ... 2>/dev/null || echo 0`. The current Linux ruleset already
-     does; against ernw/hardening revisions c06afc0 and fa44478 the pass and
+     does; against ernw/hardening revisions 1ffa9ef and fa44478 the pass and
      fix results are unchanged, against older revisions only fixes that were
      already not effective are skipped
    - A fix command that exits non-zero is reported in the new optional field
