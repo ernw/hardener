@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -132,12 +133,48 @@ func PrintPassed(id string) {
 	printBlock(Passed(msg))
 }
 
-func PrintFailed(id string, expected string, outcome, command string) {
-	if emit("fail", fmt.Sprintf("%s | expected %s | got %s | %s", id, expected, outcome, command)) {
+// Failure carries everything an operator needs to judge a failed check: what
+// was checked, how urgent it is, and what to do about it. A bare
+// id/expected/got line hid that an optional control failing on an unmodified
+// system is a deferrable hardening step, not a broken machine.
+type Failure struct {
+	ID          string
+	Level       string // normalized security_level of the check
+	Urgency     string // operator wording for the level (UrgencyNote)
+	Description string
+	RiskDesc    string
+	Expected    string
+	Output      string
+	Command     string
+	Fix         string // the fix or manual procedure, empty in fix/dry-run modes
+}
+
+func PrintFailed(f Failure) {
+	level := f.Level
+	if level == "" {
+		level = "unclassified"
+	}
+	if emit("fail", fmt.Sprintf("%s | level=%s | expected %s | got %s | %s", f.ID, level, f.Expected, f.Output, f.Command)) {
 		return
 	}
-	msg := fmt.Sprintf("[> FAILED]: %s | Test failed, fix needed. \nDesired Output: %s \nOutput: %s \nUsed command: %s\n", id, expected, outcome, command)
-	printBlock(Failed(msg))
+	var b strings.Builder
+	fmt.Fprintf(&b, "[> FAILED] %s (%s)\n", f.ID, level)
+	if f.Description != "" {
+		fmt.Fprintf(&b, "  %-8s %s\n", "What:", f.Description)
+	}
+	if f.Urgency != "" {
+		fmt.Fprintf(&b, "  %-8s %s\n", "Urgency:", f.Urgency)
+	}
+	fmt.Fprintf(&b, "  %-8s %s\n", "Desired:", f.Expected)
+	fmt.Fprintf(&b, "  %-8s %s\n", "Got:", f.Output)
+	fmt.Fprintf(&b, "  %-8s %s\n", "Command:", f.Command)
+	if strings.TrimSpace(f.Fix) != "" {
+		fmt.Fprintf(&b, "  %-8s %s\n", "Fix:", f.Fix)
+	}
+	if f.RiskDesc != "" {
+		fmt.Fprintf(&b, "  %-8s %s\n", "Risk:", f.RiskDesc)
+	}
+	printBlock(Failed(b.String()))
 }
 
 func PrintFixed(message string) {

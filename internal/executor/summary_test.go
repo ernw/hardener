@@ -130,3 +130,17 @@ func TestOptionalChecksRunOnlyWhenRequested(t *testing.T) {
 		t.Fatalf("unknown level not explained: %+v", result)
 	}
 }
+
+// The report JSON, the findings recap and the --fail-on gate all triage by
+// the check's level, so every result - pass, fail, skip - must carry it.
+func TestResultCarriesSecurityAndRiskLevel(t *testing.T) {
+	check := config.Check{ID: "c", Command: "printf 1", Expected: "1", SecurityLevel: "optional", RiskLevel: "low"}
+	result, _ := runCheck(&config.ExecContext{SecurityLevel: "optional"}, ModeAudit, check, "optional")
+	if result.SecurityLevel != "optional" || result.RiskLevel != "low" {
+		t.Fatalf("result does not carry the level: %+v", result)
+	}
+	skipped, _ := runCheck(&config.ExecContext{SecurityLevel: "baseline"}, ModeAudit, check, "baseline")
+	if !skipped.Skipped || skipped.SecurityLevel != "optional" || skipped.RiskLevel != "low" {
+		t.Fatalf("skipped result does not carry the level: %+v", skipped)
+	}
+}

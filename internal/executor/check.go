@@ -19,11 +19,13 @@ func runCheck(ctx *config.ExecContext, mode RunMode, check config.Check, securit
 			reason = fmt.Sprintf("unknown security level %q (known: %s)", check.SecurityLevel, strings.Join(config.SecurityLevels, ", "))
 		}
 		return config.CheckResult{
-			ID:          check.ID,
-			Description: check.Description,
-			Output:      reason,
-			SkipReason:  reason,
-			Skipped:     true,
+			ID:            check.ID,
+			Description:   check.Description,
+			SecurityLevel: check.SecurityLevel,
+			RiskLevel:     check.RiskLevel,
+			Output:        reason,
+			SkipReason:    reason,
+			Skipped:       true,
 		}, check
 	}
 
@@ -32,6 +34,8 @@ func runCheck(ctx *config.ExecContext, mode RunMode, check config.Check, securit
 		return config.CheckResult{
 			ID:            check.ID,
 			Description:   check.Description,
+			SecurityLevel: check.SecurityLevel,
+			RiskLevel:     check.RiskLevel,
 			Output:        reason,
 			SkipReason:    reason,
 			SkippedDistro: true,
@@ -52,6 +56,8 @@ func runCheck(ctx *config.ExecContext, mode RunMode, check config.Check, securit
 		return config.CheckResult{
 			ID:            check.ID,
 			Description:   check.Description,
+			SecurityLevel: check.SecurityLevel,
+			RiskLevel:     check.RiskLevel,
 			Output:        fmt.Sprintf("not supported on distro %q", ctx.DistroName),
 			SkipReason:    fmt.Sprintf("not supported on distro %q", ctx.DistroName),
 			SkippedDistro: true,
@@ -67,6 +73,8 @@ func runCheck(ctx *config.ExecContext, mode RunMode, check config.Check, securit
 			return config.CheckResult{
 				ID:             check.ID,
 				Description:    check.Description,
+				SecurityLevel:  check.SecurityLevel,
+				RiskLevel:      check.RiskLevel,
 				Output:         fmt.Sprintf("required command %q not found", check.RequiresCommand),
 				SkipReason:     fmt.Sprintf("required command %q not found", check.RequiresCommand),
 				SkippedMissing: true,
@@ -82,6 +90,8 @@ func runCheck(ctx *config.ExecContext, mode RunMode, check config.Check, securit
 			return config.CheckResult{
 				ID:             check.ID,
 				Description:    check.Description,
+				SecurityLevel:  check.SecurityLevel,
+				RiskLevel:      check.RiskLevel,
 				Output:         fmt.Sprintf("required file %q not present", check.RequiresFile),
 				SkipReason:     fmt.Sprintf("required file %q not present", check.RequiresFile),
 				SkippedMissing: true,
@@ -108,11 +118,13 @@ func runCheck(ctx *config.ExecContext, mode RunMode, check config.Check, securit
 	// Built after the error branch, so Passed and Output are each assigned
 	// exactly once and cannot drift apart.
 	result := config.CheckResult{
-		ID:          check.ID,
-		Description: check.Description,
-		Passed:      passed,
-		Output:      output,
-		Manual:      isManualAction(check.Command),
+		ID:            check.ID,
+		Description:   check.Description,
+		SecurityLevel: check.SecurityLevel,
+		RiskLevel:     check.RiskLevel,
+		Passed:        passed,
+		Output:        output,
+		Manual:        isManualAction(check.Command),
 	}
 	if err != nil {
 		result.Error = err.Error()

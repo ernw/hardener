@@ -160,14 +160,14 @@ func runSuite(ctx *config.ExecContext, mode RunMode, suite config.TestSuite, sec
 			skippedCount++
 		case result.Manual:
 			// A documented audit point: show the instruction as INFO.
-			ui.PrintInfo(fmt.Sprintf("Check %s: MANUAL ACTION REQUIRED: %s", check.ID, result.Output))
+			ui.PrintInfo(fmt.Sprintf("Check %s (%s): MANUAL ACTION REQUIRED: %s", check.ID, levelTag(check.SecurityLevel), result.Output))
 			manualCount++
 		case result.FixVerified:
 			fixedCount++
 		case result.FixApplied:
 			notEffectiveCount++
 		case result.Error != "":
-			ui.PrintErrorMessage(fmt.Sprintf(" Check %s: %s | error: %s", check.ID, check.Description, result.Output))
+			ui.PrintErrorMessage(fmt.Sprintf(" Check %s (%s): %s | error: %s", check.ID, levelTag(check.SecurityLevel), check.Description, result.Output))
 			errorCount++
 		case result.Passed:
 			ui.PrintPassed(check.ID)
@@ -178,7 +178,24 @@ func runSuite(ctx *config.ExecContext, mode RunMode, suite config.TestSuite, sec
 			if ran.ExpectedOp != "" {
 				expected = ran.ExpectedOp + " " + expected
 			}
-			ui.PrintFailed(check.ID, expected, result.Output, ran.Command)
+			// In a dry run printPlannedFix already lists the fix, and in fix
+			// mode RunFix announces it; only the plain audit carries it in
+			// the failure box, so the remediation is never duplicated.
+			fixText := ""
+			if mode == ModeAudit && !ctx.DryRun {
+				fixText = ran.Fix
+			}
+			ui.PrintFailed(ui.Failure{
+				ID:          check.ID,
+				Level:       config.NormalizeSecurityLevel(ran.SecurityLevel),
+				Urgency:     UrgencyNote(ran.SecurityLevel),
+				Description: ran.Description,
+				RiskDesc:    ran.RiskDesc,
+				Expected:    expected,
+				Output:      result.Output,
+				Command:     ran.Command,
+				Fix:         fixText,
+			})
 			failedCount++
 		}
 

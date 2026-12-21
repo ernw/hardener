@@ -2,6 +2,29 @@
 
    ## Unreleased
 
+   ### Level-aware reporting and a `--fail-on` gate
+
+   - Failed checks now print their security level, an urgency wording for it,
+     the description, the risk note and the fix (or the manual procedure)
+     next to the expected value, the actual output and the command. A bare
+     id/expected/got line no longer hides that an optional control failing on
+     an unmodified system is a deferrable hardening step.
+   - After the run, a findings recap groups every failure by urgency: MUST
+     (baseline), SHOULD (medium, high), MAY (optional). Command errors and
+     fixes that did not take effect are marked; manual and skipped checks are
+     not findings. Manual baseline checks get their own recap line, "MUST
+     confirm by hand", since the gate cannot see them.
+   - The check pass rate is reported per security level and overall, the
+     overall labelled unweighted. The rate itself is unchanged: skipped and
+     manual checks stay out, and a fix counts only when its re-check passed.
+   - Report JSON gains the optional `security_level` and `risk_level` fields
+     per check, the same pattern as the existing `error`, `manual` and
+     `skip_reason` fields. Reports from before this change load unchanged.
+   - New `--fail-on <level>` flag on `audit` and `fix`: the run exits with
+     code 2 when a check at that level or a more required one fails, errors,
+     or was fixed without effect. Manual and skipped checks never block;
+     without the flag the exit-code behaviour is unchanged.
+
    Fix verification and rollback safety (issues #13 to #18):
 
    - Checks are re-run after each fix; only a passing re-check counts as
