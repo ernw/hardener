@@ -10,14 +10,14 @@ func PrintWelcome(mode, message string) {
 		return
 	}
 	msg := fmt.Sprintf("[> %s] %s", mode, message)
-	fmt.Println(Header.Render(msg))
+	printBlock(Header.Render(msg))
 }
 
 func PrintHeader(message string) {
 	if emit("suite", message) {
 		return
 	}
-	fmt.Println(Header.Render("[> HEADER] " + message))
+	printBlock(Header.Render("[> HEADER] " + message))
 }
 
 func PrintDebug(platform string, arch string) {
@@ -28,7 +28,7 @@ func PrintDebug(platform string, arch string) {
 		time.Now().Format("2006-01-02 15:04:05"),
 		platform, arch,
 	)
-	fmt.Println(LogBox.Render(msg))
+	printBlock(LogBox.Render(msg))
 }
 
 func PrintDebugMessage(message string, platform string, arch string) {
@@ -39,11 +39,11 @@ func PrintDebugMessage(message string, platform string, arch string) {
 		time.Now().Format("2006-01-02 15:04:05"),
 		platform, arch, message,
 	)
-	fmt.Println(LogBox.Render(msg))
+	printBlock(LogBox.Render(msg))
 }
 
 func Error(err error) error {
-	return fmt.Errorf("%s", ErrorBox.Render("[> ERROR] "+err.Error()))
+	return fmt.Errorf("%s", plain(ErrorBox.Render("[> ERROR] "+err.Error())))
 }
 
 func ReturnError(message string, error error) error {
@@ -59,9 +59,9 @@ func ReturnError(message string, error error) error {
 	}
 
 	if message != "" {
-		fmt.Println(ErrorBox.Render("[> ERROR] " + message))
+		printBlock(ErrorBox.Render("[> ERROR] " + message))
 	} else {
-		fmt.Println(ErrorBox.Render("[> ERROR] " + error.Error()))
+		printBlock(ErrorBox.Render("[> ERROR] " + error.Error()))
 	}
 	return error
 }
@@ -70,21 +70,21 @@ func PrintErrorMessage(message string) {
 	if emit("error", message) {
 		return
 	}
-	fmt.Println(ErrorBox.Render("[> ERROR] " + message))
+	printBlock(ErrorBox.Render("[> ERROR] " + message))
 }
 
 func PrintSummary(message string) {
 	if emit("summary", message) {
 		return
 	}
-	fmt.Println(SummaryBox.Render(message))
+	printBlock(SummaryBox.Render(message))
 }
 
 func PrintInfo(message string) {
 	if emit("info", message) {
 		return
 	}
-	fmt.Println(Info("[> INFO] " + message + "\n"))
+	printBlock(Info("[> INFO] " + message + "\n"))
 }
 
 func PrintErrorSummary(message string, errs []error) {
@@ -103,7 +103,7 @@ func PrintFinalInfo(message string) {
 	if emit("summary", message) {
 		return
 	}
-	fmt.Println(FinalInfo("[> SUMMARY] " + message))
+	printBlock(FinalInfo("[> SUMMARY] " + message))
 }
 
 // PrintSkipped reports a check that did not run and why: its security level,
@@ -113,7 +113,7 @@ func PrintSkipped(id, reason string) {
 		return
 	}
 	msg := fmt.Sprintf("[> SKIPPED]: %s | %s\n", id, reason)
-	fmt.Println(Info(msg))
+	printBlock(Info(msg))
 }
 
 func PrintSkippedMissing(id, resource string) {
@@ -121,7 +121,7 @@ func PrintSkippedMissing(id, resource string) {
 		return
 	}
 	msg := fmt.Sprintf("[> SKIPPED]: %s | Required resource %q not present on this system.\n", id, resource)
-	fmt.Println(Info(msg))
+	printBlock(Info(msg))
 }
 
 func PrintPassed(id string) {
@@ -129,7 +129,7 @@ func PrintPassed(id string) {
 		return
 	}
 	msg := fmt.Sprintf("[> PASSED]: %s | Test succeeded.\n", id)
-	fmt.Println(Passed(msg))
+	printBlock(Passed(msg))
 }
 
 func PrintFailed(id string, expected string, outcome, command string) {
@@ -137,26 +137,26 @@ func PrintFailed(id string, expected string, outcome, command string) {
 		return
 	}
 	msg := fmt.Sprintf("[> FAILED]: %s | Test failed, fix needed. \nDesired Output: %s \nOutput: %s \nUsed command: %s\n", id, expected, outcome, command)
-	fmt.Println(Failed(msg))
+	printBlock(Failed(msg))
 }
 
 func PrintFixed(message string) {
 	if emit("fixed", message) {
 		return
 	}
-	fmt.Println(Passed("[> FIXED] " + message + "\n"))
+	printBlock(Passed("[> FIXED] " + message + "\n"))
 }
 
 func PrintFailedAsBox(message string) {
 	if emit("error", message) {
 		return
 	}
-	fmt.Println(ErrorBox.Render(message + "\n"))
+	printBlock(ErrorBox.Render(message + "\n"))
 }
 
 func PrintReport(message string) {
 	if emit("report", message) {
 		return
 	}
-	fmt.Println(Report(message))
+	printBlock(Report(message))
 }
