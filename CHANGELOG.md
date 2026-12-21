@@ -1,5 +1,13 @@
    # Changelog
 
+   ## Unreleased
+
+   - `scripts/build-release.sh <tag>` builds any tag from a temporary clean
+     checkout into `dist/<tag>/` and always uses the official Go toolchain
+     it pins instead of the local Go. A patched distribution Go (nixpkgs)
+     produced different binaries before; the v1.3 binaries rebuilt on Linux
+     now match the published ones byte for byte
+
    ## v1.3 : 2026-12-21
 
    Release:
